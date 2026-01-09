@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Openli</title>
+
+    <!-- =========================
+     GOOGLE FONT
+========================= -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================
+   ROOT VARIABLES
+========================= */
+        :root {
+            --wa-header-bg: #005c97;
+            --wa-accent-blue: #34B7F1;
+            --wa-message-out-bg: #e1f6fb;
+            --wa-message-in-bg: #ffffff;
+            --wa-app-bg: #f0f2f5;
+            --wa-chat-bg: #e5ddd5;
+            --wa-icon-color: #f0f2f5;
+            --wa-text-primary: #111b21;
+            --wa-text-secondary: #667781;
+            --wa-border-color: #e9edef;
+            --wa-active-tab-indicator: var(--wa-accent-blue);
+            --wa-button-color: #008069;
+            --wa-link-color: #00a8e8;
+            --wa-shadow: rgba(17, 27, 33, 0.15);
+        }
+
+        /* =========================
+   GLOBAL RESET
+========================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            background: #d1d7db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* =========================
+   APP CONTAINER
+========================= */
+        #app-container {
+            width: 100%;
+            max-width: 450px;
+            height: 100%;
+            max-height: 950px;
+            background: var(--wa-app-bg);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px var(--wa-shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* =========================
+   VIEWS SYSTEM
+========================= */
+        .view {
+            display: none;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        /* =========================
+   AUTH VIEW
+========================= */
+        #auth-view {
+            background: #fff;
+            justify-content: center;
+            padding: 32px;
+        }
+
+        #auth-view h1 {
+            text-align: center;
+            color: var(--wa-header-bg);
+            margin-bottom: 24px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--wa-border-color);
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--wa-accent-blue);
+        }
+
+        button.primary {
+            padding: 12px;
+            background: var(--wa-button-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .auth-link {
+            text-align: center;
+            color: var(--wa-link-color);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+            font-size: 13px;
+        }
+
+        /* =========================
+   MAIN VIEW (FULL UI)
+========================= */
+        #main-view {
+            background: #fff;
+        }
+
+        /* ---------- HEADER ---------- */
+        .main-header {
+            background: var(--wa-header-bg);
+            color: #fff;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+        }
+
+        .header-nav {
+            display: flex;
+        }
+
+        .nav-tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.75);
+            position: relative;
+        }
+
+        .nav-tab.active {
+            color: #fff;
+            border-bottom: 3px solid var(--wa-active-tab-indicator);
+        }
+
+        .badge {
+            display: none;
+            position: absolute;
+            top: 4px;
+            right: 28%;
+            background: red;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 12px;
+        }
+
+        /* ---------- CONTENT ---------- */
+        #main-content {
+            flex: 1;
+            overflow-y: auto;
+            background: #fff;
+        }
+
+        .content-panel {
+            display: none;
+            padding: 16px;
+            color: var(--wa-text-secondary);
+            font-size: 14px;
+        }
+
+        .content-panel.active {
+            display: block;
+        }
+
+        /* =========================
+   MODALS
+========================= */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 16px;
+            color: var(--wa-text-primary);
+        }
+
+        .modal-content p {
+            margin-bottom: 16px;
+            color: var(--wa-text-secondary);
+        }
+
+        .modal-content input {
+            width: 100%;
+            margin-bottom: 16px;
+        }
+
+        /* =========================
+   CHAT MESSAGES
+========================= */
+        .message {
+            margin: 8px 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            max-width: 70%;
+            word-wrap: break-word;
+            position: relative;
+            padding-bottom: 20px;
+        }
+
+        .message.sent {
+            background: var(--wa-message-out-bg);
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .message.received {
+            background: var(--wa-message-in-bg);
+            align-self: flex-start;
+        }
+
+        .message .timestamp {
+            position: absolute;
+            bottom: 2px;
+            font-size: 11px;
+            color: var(--wa-text-secondary);
+        }
+
+        .message.sent .timestamp {
+            right: 4px;
+        }
+
+        .message.received .timestamp {
+            left: 4px;
+        }
+
+
+        /* ---------- REQUEST ITEMS ---------- */
+        .request-item {
+            padding: 12px;
+            border: 1px solid var(--wa-border-color);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .request-item p {
+            margin: 0 0 8px 0;
+        }
+
+        .request-item button {
+            padding: 6px 12px;
+            margin: 0 4px;
+            font-size: 12px;
+        }
+
+        button.accept {
+            background: var(--wa-button-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button.reject {
+            background: #ccc;
+            color: #333;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* ---------- CHAT ITEMS ---------- */
+        .content-panel-item {
+            padding: 12px;
+            border-bottom: 1px solid var(--wa-border-color);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .content-panel-item:hover {
+            background: #f5f5f5;
+        }
+
+        .content-panel-item.unread {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+
+        <!-- =====================================================
+     AUTH VIEW
+===================================================== -->
+        <div id="auth-view" class="view active">
+
+            <h1>Openli</h1>
+
+            <!-- LOGIN FORM -->
+            <form id="login-form">
+                <input id="login-email" type="email" placeholder="Email" required>
+                <input id="login-password" type="password" placeholder="Password" required>
+                <button type="submit" class="primary">Login</button>
+                <div id="login-error" class="error"></div>
+                <button type="button" class="auth-link" id="go-signup">Create new account</button>
+            </form>
+
+            <!-- SIGNUP FORM -->
+            <form id="signup-form" style="display:none;">
+                <input id="signup-email" type="email" placeholder="Email" required>
+                <input id="signup-password" type="password" placeholder="Password" required>
+                <button type="submit" class="primary">Create Account</button>
+                <div id="signup-error" class="error"></div>
+                <button type="button" class="auth-link" id="go-login">Already have account</button>
+            </form>
+
+        </div>
+
+        <!-- =====================================================
+     MAIN VIEW
+===================================================== -->
+        <div id="main-view" class="view">
+
+            <header class="main-header">
+
+                <div class="header-top">
+                    <h2>Openli</h2>
+                    <div>
+                        <button id="add-friend-btn">＋</button>
+                        <button id="menu-btn">☰</button>
+                    </div>
+                </div>
+
+                <div class="header-nav">
+                    <div id="nav-home" class="nav-tab active">Chats <span class="badge"></span></div>
+                    <div id="nav-notifications" class="nav-tab">Updates <span class="badge"></span></div>
+                </div>
+
+            </header>
+
+            <main id="main-content">
+                <div id="home-content" class="content-panel active">
+                    No chats yet. Add a friend to start chatting.
+                </div>
+
+                <div id="notifications-content" class="content-panel">
+                    No updates.
+                </div>
+            </main>
+
+        </div>
+
+        <!-- =====================================================
+     CHAT VIEW
+===================================================== -->
+        <div id="chat-view" class="view">
+
+            <header class="main-header">
+                <div class="header-top">
+                    <button id="chat-back-btn">←</button>
+                    <h3 id="chat-username">Chat</h3>
+                    <p id="typing-indicator" style="
+     font-size: 12px;
+     color: #667781;
+     font-style: italic;
+     margin-top: 4px;
+     display: none;
+   ">
+                    </p>
+
+                </div>
+            </header>
+
+            <div id="chat-messages" style="flex:1; overflow-y:auto; padding:12px; background:#e5ddd5;">
+            </div>
+
+            <div style="padding:12px; background:#f0f2f5; border-top:1px solid #e9edef;">
+                <div style="display:flex; gap:8px;">
+                    <input id="chat-input" type="text" placeholder="Type a message..."
+                        style="flex:1; padding:10px; border-radius:20px; border:1px solid #e9edef; outline:none;">
+                    <button id="chat-send-btn"
+                        style="padding:10px 16px; background:#008069; color:#fff; border:none; border-radius:20px; cursor:pointer;">Send</button>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+     USERNAME SETUP MODAL
+===================================================== -->
+        <div id="profile-setup-modal" class="modal">
+            <div class="modal-content">
+                <h3>Set your username</h3>
+                <p>This username will be used to add friends.</p>
+                <input id="username-input" placeholder="Enter unique username">
+                <div id="username-error" class="error"></div>
+                <button id="save-username-btn" class="primary" style="margin-top:12px;">
+                    Save Username
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+     ADD FRIEND MODAL
+===================================================== -->
+    <div id="add-friend-modal" class="modal">
+        <div class="modal-content">
+            <h3>Add Friend</h3>
+            <p>Enter your friend's username</p>
+            <input id="add-friend-username" placeholder="username (lowercase)">
+            <div id="add-friend-error" class="error"></div>
+            <button id="send-friend-request-btn" class="primary" style="margin-top:12px;">
+                Send Request
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================
+     PROFILE VIEW MODAL
+===================================================== -->
+    <div id="profile-view-modal" class="modal">
+        <div class="modal-content">
+            <h3>Your Profile</h3>
+            <p><strong>Username:</strong> <span id="profile-username"></span></p>
+            <button id="logout-btn" class="primary" style="margin-top:12px;">
+                Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================
+     FIREBASE SDK
+===================================================== -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        /* =====================================================
+           FIREBASE CONFIG
+        ===================================================== */
+        const firebaseConfig = {
+            apiKey: "AIzaSyAXfUAh8K2p5-WU9skQTP2MBI-lFqVZKo8",
+            authDomain: "openli-4995a.firebaseapp.com",
+            databaseURL: "https://openli-4995a-default-rtdb.firebaseio.com",
+            projectId: "openli-4995a",
+            storageBucket: "openli-4995a.firebasestorage.app",
+            messagingSenderId: "953416926559",
+            appId: "1:953416926559:web:ca8a7bd057e455e69e22ea"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+
+        const auth = firebase.auth();
+        const db = firebase.database();
+
+        let currentUser = null;
+        let currentUsername = null;
+        let currentChatUser = null;
+        let currentChatId = null;
+        let messagesListener = null;
+        let typingRef = null;
+        let typingTimeout = null;
+
+        let typingListener = null;
+        let typingTimeout = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Ensure handlers run after DOM ready to avoid silent attach failures
+            listenForRequests();
+            loadChats();
+        });
+
+        /* =====================================================
+           VIEW HELPERS
+        ===================================================== */
+        function showView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function showModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function hideModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        /* =====================================================
+           LOAD CHATS
+        ===================================================== */
+        function loadChats() {
+            if (!currentUser) return;
+
+            db.ref('contacts/' + currentUser.uid).on('value', async snap => {
+                const homeContent = document.getElementById('home-content');
+                homeContent.innerHTML = "";
+
+                if (!snap.exists()) {
+                    homeContent.innerText = "No chats yet. Add a friend to start chatting.";
+                    return;
+                }
+
+                for (const uid in snap.val()) {
+                    try {
+                        const userSnap = await db.ref('users/' + uid).once('value');
+                        if (!userSnap.exists()) continue;
+
+                        const username = userSnap.val().username;
+
+                        const div = document.createElement('div');
+                        div.className = "content-panel-item";
+                        div.setAttribute('data-uid', uid);
+                        div.innerText = username;
+                        div.onclick = () => openChat(uid, username);
+
+                        homeContent.appendChild(div);
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }
+            });
+        }
+
+        /* =====================================================
+           LISTEN FOR FRIEND REQUESTS
+        ===================================================== */
+        function listenForRequests() {
+            if (!currentUser) return;
+
+            db.ref('requests/' + currentUser.uid).on('value', async snap => {
+                const container = document.getElementById('notifications-content');
+                const badge = document.querySelector('#nav-notifications .badge');
+
+                if (!snap.exists()) {
+                    container.innerHTML = "No updates.";
+                    badge.style.display = 'none';
+                    return;
+                }
+
+                container.innerHTML = "";
+                const requests = snap.val();
+                const count = Object.keys(requests).length;
+
+                if (count > 0) {
+                    badge.style.display = 'block';
+                    badge.innerText = count;
+                }
+
+                for (const fromUid in requests) {
+                    try {
+                        const userSnap = await db.ref('users/' + fromUid).once('value');
+                        if (!userSnap.exists()) continue;
+
+                        const username = userSnap.val().username;
+
+                        const div = document.createElement('div');
+                        div.className = "request-item";
+                        div.innerHTML = `
+                    <p><strong>${username}</strong> sent you a request</p>
+                    <div>
+                        <button class="accept" onclick="acceptRequest('${fromUid}')">Accept</button>
+                        <button class="reject" onclick="rejectRequest('${fromUid}')">Reject</button>
+                    </div>
+                `;
+                        container.appendChild(div);
+                    } catch (err) {
+                        console.error(err);
+                    }
+                }
+            });
+        }
+
+        /* =====================================================
+           AUTH STATE
+        ===================================================== */
+        auth.onAuthStateChanged(async user => {
+            if (!user) {
+                showView('auth-view');
+                return;
+            }
+
+            currentUser = user;
+            const snap = await db.ref('users/' + user.uid).once('value');
+
+            if (!snap.exists()) {
+                showModal('profile-setup-modal');
+            } else {
+                currentUsername = snap.val().username;
+                showView('main-view');
+                listenForRequests();
+                loadChats();
+                updateUnreadBadge();
+            }
+        });
+
+        /* =====================================================
+           LOGIN / SIGNUP
+        ===================================================== */
+        document.getElementById('login-form').addEventListener('submit', e => {
+            e.preventDefault();
+            console.log('login form submit');
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            auth.signInWithEmailAndPassword(email, password)
+                .catch(err => {
+                    document.getElementById('login-error').innerText = err.message;
+                });
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', e => {
+            e.preventDefault();
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            auth.createUserWithEmailAndPassword(email, password)
+                .catch(err => {
+                    document.getElementById('signup-error').innerText = err.message;
+                });
+        });
+
+        /* =====================================================
+           AUTH TOGGLE
+        ===================================================== */
+        // auth toggle (use addEventListener for reliability)
+        const goSignup = document.getElementById('go-signup');
+        const goLogin = document.getElementById('go-login');
+        if (goSignup) goSignup.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            console.log('go-signup clicked');
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('signup-form').style.display = 'flex';
+        });
+        if (goLogin) goLogin.addEventListener('click', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            console.log('go-login clicked');
+            document.getElementById('signup-form').style.display = 'none';
+            document.getElementById('login-form').style.display = 'flex';
+        });
+
+        /* =====================================================
+           HEADER BUTTONS
+        ===================================================== */
+        document.getElementById('add-friend-btn').onclick = () => showModal('add-friend-modal');
+
+        document.getElementById('menu-btn').onclick = async () => {
+            if (!currentUser) return;
+            const snap = await db.ref('users/' + currentUser.uid).once('value');
+            document.getElementById('profile-username').innerText = snap.val().username;
+            showModal('profile-view-modal');
+        };
+
+        /* =====================================================
+           LOGOUT
+        ===================================================== */
+        document.getElementById('logout-btn').onclick = () => {
+            // Clear user data
+            currentUser = null;
+            currentUsername = null;
+            currentChatUser = null;
+            currentChatId = null;
+            // Sign out
+            auth.signOut();
+            hideModal('profile-view-modal');
+        };
+
+        /* =====================================================
+           USERNAME SAVE
+        ===================================================== */
+        document.getElementById('save-username-btn').onclick = async () => {
+            const username = document.getElementById('username-input').value.trim().toLowerCase();
+
+            if (username.length < 4) {
+                document.getElementById('username-error').innerText = "Username must be at least 4 characters";
+                return;
+            }
+
+            const check = await db.ref('usernames/' + username).once('value');
+            if (check.exists()) {
+                document.getElementById('username-error').innerText = "Username already taken";
+                return;
+            }
+
+            await db.ref().update({
+                ['users/' + currentUser.uid]: {
+                    uid: currentUser.uid,
+                    email: currentUser.email,
+                    username: username,
+                    blocked: {}
+                },
+                ['usernames/' + username]: currentUser.uid
+            });
+
+            hideModal('profile-setup-modal');
+            currentUsername = username;
+            showView('main-view');
+            listenForRequests();
+        };
+
+        /* =====================================================
+           FRIEND REQUEST - SEND
+        ===================================================== */
+        document.getElementById('send-friend-request-btn').onclick = async () => {
+            const username = document.getElementById('add-friend-username').value.trim().toLowerCase();
+            const errorEl = document.getElementById('add-friend-error');
+            errorEl.innerText = "";
+
+            if (!username) {
+                errorEl.innerText = "Enter a username";
+                return;
+            }
+
+            const userSnap = await db.ref('usernames/' + username).once('value');
+
+            if (!userSnap.exists()) {
+                errorEl.innerText = "User not found";
+                return;
+            }
+
+            const targetUid = userSnap.val();
+
+            if (targetUid === currentUser.uid) {
+                errorEl.innerText = "You cannot add yourself";
+                return;
+            }
+
+            const reqRef = db.ref(`requests/${targetUid}/${currentUser.uid}`);
+            const alreadySent = await reqRef.once('value');
+
+            if (alreadySent.exists()) {
+                errorEl.innerText = "Request already sent";
+                return;
+            }
+
+            await reqRef.set({
+                from: currentUser.uid,
+                timestamp: Date.now()
+            });
+
+            hideModal('add-friend-modal');
+            document.getElementById('add-friend-username').value = "";
+            errorEl.innerText = "";
+        };
+
+        /* =====================================================
+           TAB NAVIGATION
+        ===================================================== */
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const contentPanels = document.querySelectorAll('.content-panel');
+
+        navTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                navTabs.forEach(t => t.classList.remove('active'));
+                contentPanels.forEach(p => p.classList.remove('active'));
+
+                tab.classList.add('active');
+
+                const panelId = tab.id.replace('nav-', '') + '-content';
+                document.getElementById(panelId).classList.add('active');
+            });
+        });
+
+        /* =====================================================
+           FRIEND REQUEST ACTIONS
+        ===================================================== */
+        async function acceptRequest(fromUid) {
+            try {
+                await db.ref(`contacts/${currentUser.uid}/${fromUid}`).set(true);
+                await db.ref(`contacts/${fromUid}/${currentUser.uid}`).set(true);
+                await db.ref(`requests/${currentUser.uid}/${fromUid}`).remove();
+                loadChats();
+            } catch (err) {
+                console.error("Error accepting request:", err);
+            }
+        }
+
+        async function rejectRequest(fromUid) {
+            try {
+                await db.ref(`requests/${currentUser.uid}/${fromUid}`).remove();
+            } catch (err) {
+                console.error("Error rejecting request:", err);
+            }
+        }
+        /* =====================================================
+           OPEN CHAT
+        ===================================================== */
+        function openChat(uid, username) {
+            currentChatUser = uid;
+            currentChatId = [currentUser.uid, uid].sort().join('_');
+
+            document.getElementById('chat-username').innerText = username;
+            document.getElementById('chat-messages').innerHTML = "";
+
+            showView('chat-view');
+
+            if (messagesListener) {
+                messagesListener.off();
+            }
+
+            messagesListener = db.ref('messages/' + currentChatId);
+            messagesListener.on('child_added', snap => {
+                renderMessage(snap.val());
+            });
+
+            // Reset unread count
+            db.ref(`unreadCounts/${currentUser.uid}/${uid}`).remove();
+            // Remove unread indicator
+            document.querySelector(`[data-uid="${uid}"]`).classList.remove('unread');
+
+            /* =========================
+   TYPING LISTENER
+========================= */
+const typingIndicator = document.getElementById('typing-indicator');
+typingIndicator.style.display = 'none';
+
+// Remove old typing listener
+if (typingRef) typingRef.off();
+
+// Listen for typing updates
+typingRef = db.ref(`typing/${currentChatId}`);
+typingRef.on('value', async snap => {
+    if (!snap.exists()) {
+        typingIndicator.style.display = 'none';
+        return;
+    }
+
+    const typingUsers = Object.keys(snap.val());
+    const otherUserTyping = typingUsers.find(uid => uid !== currentUser.uid);
+
+    if (!otherUserTyping) {
+        typingIndicator.style.display = 'none';
+        return;
+    }
+
+    const userSnap = await db.ref('users/' + otherUserTyping).once('value');
+    if (!userSnap.exists()) return;
+
+    typingIndicator.innerText = `${userSnap.val().username} is typing…`;
+    typingIndicator.style.display = 'block';
+});
+
+        }
+        /* =====================================================
+           RENDER MESSAGE
+        ===================================================== */
+        function renderMessage(msg) {
+            const div = document.createElement('div');
+            div.className = "message " + (msg.from === currentUser.uid ? "sent" : "received");
+
+            const textSpan = document.createElement('span');
+            textSpan.innerText = msg.text;
+            div.appendChild(textSpan);
+
+            if (msg.timestamp && !isNaN(msg.timestamp)) {
+                const time = new Date(msg.timestamp);
+                const hours = time.getHours().toString().padStart(2, '0');
+                const minutes = time.getMinutes().toString().padStart(2, '0');
+                const timeStr = `${hours}:${minutes}`;
+
+                const timestampSpan = document.createElement('span');
+                timestampSpan.className = 'timestamp';
+                timestampSpan.innerText = timeStr;
+                div.appendChild(timestampSpan);
+            }
+
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        /* =====================================================
+           SEND MESSAGE
+        ===================================================== */
+        document.getElementById('chat-send-btn').onclick = async () => {
+            const chatInput = document.getElementById('chat-input');
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            const msg = {
+                from: currentUser.uid,
+                to: currentChatUser,
+                text: text,
+                timestamp: Date.now()
+            };
+
+            await db.ref('messages/' + currentChatId).push(msg);
+            await db.ref(`unreadCounts/${currentChatUser}/${currentUser.uid}`).set(true);
+
+            chatInput.value = "";
+        };
+
+        // Allow sending message with Enter key
+        document.getElementById('chat-input').addEventListener
+        /* =========================
+   SEND TYPING STATUS
+========================= */
+const chatInput = document.getElementById('chat-input');
+
+chatInput.addEventListener('input', () => {
+    if (!currentChatId || !currentUser) return;
+
+    // Notify typing
+    db.ref(`typing/${currentChatId}/${currentUser.uid}`).set(true);
+
+    // Debounce: remove typing after user stops
+    if (typingTimeout) clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => {
+        db.ref(`typing/${currentChatId}/${currentUser.uid}`).remove();
+    }, 1500);
+});
+
+        };
+
+        /* =====================================================
+           UNREAD MESSAGE BADGES
+        ===================================================== */
+        function updateUnreadBadge() {
+            if (!currentUser) return;
+
+            db.ref('unreadCounts/' + currentUser.uid).on('value', snap => {
+                const unreadUids = snap.exists() ? Object.keys(snap.val()) : [];
+                const count = unreadUids.length;
+
+                const badge = document.querySelector('#nav-home .badge');
+                if (count > 0) {
+                    badge.style.display = 'block';
+                    badge.innerText = count;
+                } else {
+                    badge.style.display = 'none';
+                }
+
+                // Update per-chat indicators
+                document.querySelectorAll('#home-content .content-panel-item').forEach(item => {
+                    const uid = item.getAttribute('data-uid');
+                    if (unreadUids.includes(uid)) {
+                        item.classList.add('unread');
+                    } else {
+                        item.classList.remove('unread');
+                    }
+                });
+            });
+        }
+
+
+
+
+
+    </script>
+
+</body>
+
+</html>
